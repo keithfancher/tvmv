@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   build:
-    name: build (${{ matrix.target }})
+    name: test and build (${{ matrix.target }})
     runs-on: ${{ matrix.runner }}
     strategy:
       fail-fast: false
@@ -40,6 +40,9 @@ jobs:
           key: ${{ runner.os }}-${{ matrix.target }}-stack-${{ hashFiles('stack.yaml', 'stack.yaml.lock', '**/*.cabal', 'package.yaml') }}
           restore-keys: |
             ${{ runner.os }}-${{ matrix.target }}-stack-
+
+      - name: Run tests
+        run: stack test --no-terminal
 
       - name: Build executable(s)
         run: stack install --no-terminal --local-bin-path dist
