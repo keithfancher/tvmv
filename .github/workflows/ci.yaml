@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: test (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            target: windows
+          - runner: macos-26
+            target: macos-arm64
+          - runner: macos-26-intel
+            target: macos-intel
+          - runner: ubuntu-24.04
+            target: linux
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Stack
+        id: setup
+        uses: haskell-actions/setup@v2.12.1
+        with:
+          enable-stack: true
+          stack-version: latest
+
+      - name: Cache Stack root
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.setup.outputs.stack-root }}
+          key: ${{ runner.os }}-${{ matrix.target }}-stack-${{ hashFiles('stack.yaml', 'stack.yaml.lock', '**/*.cabal', 'package.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.target }}-stack-
+
+      - name: Run tests
+        run: stack test --no-terminal
+
+  format:
+    name: format
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Stack
+        id: setup
+        uses: haskell-actions/setup@v2.12.1
+        with:
+          enable-stack: true
+          stack-version: latest
+
+      - name: Cache Stack root
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.setup.outputs.stack-root }}
+          key: ${{ runner.os }}-format-stack-${{ hashFiles('stack.yaml', 'stack.yaml.lock', '**/*.cabal', 'package.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-format-stack-
+
+      - name: Check formatting
+        run: |
+          make format-check
