@@ -27,10 +27,19 @@ jobs:
       - uses: actions/checkout@v4
 
       - name: Set up Stack
+        id: setup
         uses: haskell-actions/setup@v2.12.1
         with:
           enable-stack: true
           stack-version: latest
+
+      - name: Cache Stack root
+        uses: actions/cache@v4
+        with:
+          path: ${{ steps.setup.outputs.stack-root }}
+          key: ${{ runner.os }}-${{ matrix.target }}-stack-${{ hashFiles('stack.yaml', 'stack.yaml.lock', '**/*.cabal', 'package.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.target }}-stack-
 
       - name: Build executable(s)
         run: stack install --no-terminal --local-bin-path dist
