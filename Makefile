@@ -1,13 +1,16 @@
-.PHONY: all test smoke-test format check-format
+.PHONY: all test build smoke-test format check-format
 
 all: test
 
-test:
+test: build
 	# Runs all unit and integration tests. Note that this does NOT connect to any
 	# external servers or require an API key.
 	stack test
 
-smoke-test:
+build:
+	stack build
+
+smoke-test: build
 	# THESE tests, on the other hand, run against the real TMDB API and require a
 	# valid API key, etc. TODO: automate the success/failure checks!
 	#
