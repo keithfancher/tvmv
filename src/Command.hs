@@ -25,7 +25,6 @@ data MvOptions = MvOptions
     -- Same deal for the language. But if it's Nothing everywhere, that's fine:
     -- we'll use the API's default.
     language :: Maybe LanguageCode,
-
     -- Boolean flags. These all default to False.
     force :: Bool, -- do not wait for user confirmation
     noLog :: Bool, -- don't write a log file
@@ -37,7 +36,6 @@ data MvOptions = MvOptions
     -- If the user specifies ONLY show name/ID, we'll attempt to autodetect the season.
     -- If the user specifies a season, they MUST also specify a show (using ID or name).
     userSearchTerms :: Maybe UserSearchTerms,
-
     -- If the user specifies no files, we default to "all files in current dir".
     seasonFiles :: [FilePath]
   }

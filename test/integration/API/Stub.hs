@@ -19,10 +19,10 @@ testAPI =
       queryMovies = queryMoviesStub
     }
 
-getMovieStub :: Monad m => APIConfig -> ItemId -> m Movie
+getMovieStub :: (Monad m) => APIConfig -> ItemId -> m Movie
 getMovieStub _ _ = return alienMovieData
 
-queryMoviesStub :: Monad m => APIConfig -> T.Text -> m [Movie]
+queryMoviesStub :: (Monad m) => APIConfig -> T.Text -> m [Movie]
 queryMoviesStub _ _ = return [alienMovieData]
 
 alienMovieData :: Movie
@@ -35,10 +35,10 @@ alienMovieData =
       movieUrl = Nothing
     }
 
-getShowStub :: Monad m => APIConfig -> ItemId -> m TvShow
+getShowStub :: (Monad m) => APIConfig -> ItemId -> m TvShow
 getShowStub _ _ = return poirotShowData
 
-getSeasonStub :: Monad m => APIConfig -> TvShow -> Int -> m Season
+getSeasonStub :: (Monad m) => APIConfig -> TvShow -> Int -> m Season
 getSeasonStub _ _ _ = return Season {seasonNumber = 12, episodes = poirotSeasonEps}
 
 poirotSeasonEps :: [Episode]
@@ -49,7 +49,7 @@ poirotSeasonEps =
     Episode 4 "The Clocks" 12 poirotName
   ]
 
-queryShowsStub :: Monad m => APIConfig -> T.Text -> m [TvShow]
+queryShowsStub :: (Monad m) => APIConfig -> T.Text -> m [TvShow]
 queryShowsStub _ _ = return [poirotShowData]
 
 poirotName :: T.Text
