@@ -1,0 +1,43 @@
+name: Candidate build
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: build (${{ matrix.target }})
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            target: windows
+          - runner: macos-26
+            target: macos-arm64
+          - runner: macos-26-intel
+            target: macos-intel
+          - runner: ubuntu-24.04
+            target: linux
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Stack
+        uses: haskell-actions/setup@v2.12.1
+        with:
+          enable-stack: true
+          stack-version: latest
+
+      - name: Build executable(s)
+        run: stack install --no-terminal --local-bin-path dist
+
+      - name: Upload candidate artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: tvmv-${{ matrix.target }}
+          path: dist/
+          if-no-files-found: error
