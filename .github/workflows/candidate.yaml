@@ -24,7 +24,7 @@ jobs:
             target: linux
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Set up Stack
         id: setup
@@ -34,7 +34,7 @@ jobs:
           stack-version: latest
 
       - name: Cache Stack root
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ${{ steps.setup.outputs.stack-root }}
           key: ${{ runner.os }}-${{ matrix.target }}-stack-${{ hashFiles('stack.yaml', 'stack.yaml.lock', '**/*.cabal', 'package.yaml') }}
@@ -48,7 +48,7 @@ jobs:
         run: stack install --no-terminal --local-bin-path dist
 
       - name: Upload candidate artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: tvmv-${{ matrix.target }}
           path: dist/
