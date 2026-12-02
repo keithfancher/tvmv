@@ -1,6 +1,6 @@
 cabal-version: 2.2
 
--- This file has been generated from package.yaml by hpack version 0.37.0.
+-- This file has been generated from package.yaml by hpack version 0.39.6.
 --
 -- see: https://github.com/sol/hpack
 
@@ -60,7 +60,6 @@ library
       src
   default-extensions:
       DuplicateRecordFields
-      LambdaCase
       OverloadedStrings
       StrictData
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints
@@ -76,7 +75,7 @@ library
     , themoviedb
     , time
     , word-wrap
-  default-language: GHC2021
+  default-language: GHC2024
 
 executable tvmv
   main-is: Main.hs
@@ -91,7 +90,6 @@ executable tvmv
       app
   default-extensions:
       DuplicateRecordFields
-      LambdaCase
       OverloadedStrings
       StrictData
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
@@ -102,7 +100,7 @@ executable tvmv
     , optparse-applicative
     , text
     , tvmv
-  default-language: GHC2021
+  default-language: GHC2024
 
 test-suite integration
   type: exitcode-stdio-1.0
@@ -116,7 +114,6 @@ test-suite integration
       test/integration
   default-extensions:
       DuplicateRecordFields
-      LambdaCase
       OverloadedStrings
       StrictData
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
@@ -127,7 +124,7 @@ test-suite integration
     , hspec
     , text
     , tvmv
-  default-language: GHC2021
+  default-language: GHC2024
 
 test-suite unit
   type: exitcode-stdio-1.0
@@ -149,7 +146,6 @@ test-suite unit
       test/unit
   default-extensions:
       DuplicateRecordFields
-      LambdaCase
       OverloadedStrings
       StrictData
   ghc-options: -Wall -Wcompat -Widentities -Wincomplete-record-updates -Wincomplete-uni-patterns -Wmissing-export-lists -Wmissing-home-modules -Wpartial-fields -Wredundant-constraints -threaded -rtsopts -with-rtsopts=-N
@@ -162,4 +158,4 @@ test-suite unit
     , themoviedb
     , time
     , tvmv
-  default-language: GHC2021
+  default-language: GHC2024
