@@ -184,8 +184,8 @@ generateMovieBaseFileName m = removeDelimiters $ title <> year (movieYear m)
 removeDelimiters :: FilePath -> FilePath
 removeDelimiters = map replaceSlashes
   where
-    replaceSlashes '/' = '-'
-    replaceSlashes '\\' = '-'
-    replaceSlashes '\n' = ' '
-    replaceSlashes '\r' = ' '
+    replaceSlashes '/' = '!'
+    replaceSlashes '\\' = '!'
+    replaceSlashes '\n' = '!'
+    replaceSlashes '\r' = '!'
     replaceSlashes nonSlash = nonSlash
