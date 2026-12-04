@@ -18,7 +18,7 @@
 # resolver: ./custom-snapshot.yaml
 # resolver: https://example.com/snapshots/2018-01-01.yaml
 resolver:
-  url: https://raw.githubusercontent.com/commercialhaskell/stackage-snapshots/master/lts/22/44.yaml # GHC 9.6.7
+  url: https://raw.githubusercontent.com/commercialhaskell/stackage-snapshots/master/lts/24/69.yaml # GHC 9.10.3
 
 # User packages to be built.
 # Various formats can be used as shown in the example below.
@@ -43,6 +43,15 @@ packages:
 # extra-deps: []
 extra-deps:
 - themoviedb-1.2.2
+# Apparently, for some reason, ormolu is missing from the Stackage LTS 24.69?
+# We have to pin it here as an extra-dep for it to be found in our `make
+# format` calls. `0.8.0.2` is the version included in HLS 2.14, I think, and
+# also the version included in the latest Stackage nightlies.
+#
+# TODO: remove this (and its required `Cabal-syntax` version) once ormolu is
+# back in the snapshots as we'd expect.
+- ormolu-0.8.0.2
+- Cabal-syntax-3.14.2.0
 
 # As of now, the `themoviedb` library has some older dependencies that don't
 # jibe with our newer stack. This (slightly questionable) approach lets us keep
