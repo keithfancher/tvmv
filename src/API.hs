@@ -19,7 +19,7 @@ import Domain.Error (Error (..))
 import Domain.Movie (Movie)
 import Domain.Show (ItemId, Season (..), TvShow (..))
 import Exec.Env (Env, populateAPIKey, populateLanguage)
-import Monad.Tvmv (Tvmv          )
+import Monad.Tvmv (Tvmv)
 
 defaultAPI :: APIWrapper Tvmv
 defaultAPI = tmdbApiWrapper
