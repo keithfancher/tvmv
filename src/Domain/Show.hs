@@ -24,6 +24,9 @@ type ItemId = Int
 data TvShow = TvShow
   { showId :: ItemId,
     showName :: T.Text,
+    -- The year when the show first aired. This data doesn't always exist in
+    -- the source API, hence `Maybe`.
+    showYear :: Maybe Integer,
     seasons :: [Season],
     description :: T.Text, -- Some "flavor text"
     numberOfSeasons :: Int,
@@ -57,10 +60,13 @@ instance Colorized TvShow where
       <> green (toText (showId s))
       <> "\nName:\t"
       <> yellow (showName s)
+      <> year (showYear s)
       <> "\nBlurb:\t"
       <> mono (wrapAndTrim (description s))
       <> url (showUrl s)
     where
+      year Nothing = ""
+      year (Just y) = "\nYear:\t" <> mono (toText y)
       url Nothing = ""
       url (Just u) = "\nLink:\t" <> cyan u
 

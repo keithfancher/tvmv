@@ -60,6 +60,7 @@ poirotShowData =
   TvShow
     { showId = 790,
       showName = poirotName,
+      showYear = Just 1989,
       seasons = [],
       description = "!!!",
       numberOfSeasons = 0,

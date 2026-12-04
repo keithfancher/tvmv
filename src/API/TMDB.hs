@@ -9,7 +9,7 @@ where
 
 import API.Error (toAPIError)
 import Data.Text qualified as T
-import Data.Time.Calendar (toGregorian)
+import Data.Time.Calendar (Day, Year, toGregorian)
 import Domain.API (APIConfig (..), APIKey, APIWrapper (..))
 import Domain.Error (Error (..))
 import Domain.Movie (Movie (..))
@@ -121,6 +121,7 @@ mapTvShow s =
   TvShow
     { showId = TMDB.tvID s,
       showName = TMDB.tvName s,
+      showYear = getYear <$> TMDB.tvFirstAirDate s,
       seasons = map mapSeason (TMDB.tvSeasons s),
       description = TMDB.tvOverview s,
       numberOfSeasons = TMDB.tvNumberOfSeasons s,
@@ -141,8 +142,11 @@ mapMovie m =
       movieDescription = TMDB.movieOverview m,
       movieUrl = Just $ "https://www.themoviedb.org/movie/" <> toText (TMDB.movieID m)
     }
+
+getYear :: Day -> Year
+getYear day = year
   where
-    getYear day = let (year, _month, _day) = toGregorian day in year
+    (year, _, _) = toGregorian day
 
 toText :: (Show a) => a -> T.Text
 toText = T.pack . show

@@ -39,7 +39,7 @@ tmdbShow =
       TMDB.tvGenres = [],
       TMDB.tvPopularity = 100,
       TMDB.tvPosterPath = "poster/path/here",
-      TMDB.tvFirstAirDate = Nothing,
+      TMDB.tvFirstAirDate = Just (fromGregorian 1997 1 1),
       TMDB.tvLastAirDate = Nothing,
       TMDB.tvNumberOfSeasons = 7,
       TMDB.tvNumberOfEpisodes = 666,
@@ -99,6 +99,7 @@ resultShow =
   TvShow
     { showId = 12345,
       showName = "Buffy",
+      showYear = Just 1997,
       seasons = [resultSeason],
       description = "Good stuff",
       numberOfSeasons = 7,
