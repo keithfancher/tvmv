@@ -14,8 +14,7 @@ import Print.Color (cyan)
 -- Undo a previously-run rename operation, given a log file. The `undo` command.
 undo ::
   (MonadIO m, MonadError Error m, MonadWriter [RenameResult] m) =>
-  UndoOptions ->
-  m ()
+  UndoOptions -> m ()
 undo (UndoOptions forceRename maybeLogFileName) = do
   renameOps <- readLog maybeLogFileName
   let reversedOps = map undoRenameOp renameOps

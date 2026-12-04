@@ -25,23 +25,20 @@ import System.Directory (makeRelativeToCurrentDirectory)
 -- Rename the files of a TV season, or of a movie. This puts the `mv` in tvmv!
 mv ::
   (MonadIO m, MonadError Error m, MonadWriter [RenameResult] m) =>
-  Env ->
-  APIWrapper m ->
-  MvOptions ->
-  m ()
-mv env withApi mvOptions = if movieMode then mvMovie env withApi mvOptions else mvSeason env withApi mvOptions
+  Env -> APIWrapper m -> MvOptions -> m ()
+mv env withApi mvOptions =
+  if isMovie
+    then mvMovie env withApi mvOptions
+    else mvSeason env withApi mvOptions
   where
-    (MvOptions _ _ _ _ _ _ movieMode _ _) = mvOptions
+    isMovie = (movie mvOptions)
 
 -- Rename the files of a movie. Much simpler than the TV case: there's nothing
 -- to parse and nothing to match, since every input file belongs to the one
 -- movie the user has picked.
 mvMovie ::
   (MonadIO m, MonadError Error m, MonadWriter [RenameResult] m) =>
-  Env ->
-  APIWrapper m ->
-  MvOptions ->
-  m ()
+  Env -> APIWrapper m -> MvOptions -> m ()
 mvMovie env withApi mvOptions = do
   let (MvOptions maybeApiKey maybeLanguage force _noLog _partial unicodeFilenames _movie userSearchTerms inFiles) = mvOptions
 
@@ -76,10 +73,7 @@ getMovieSelection (Just (UserSearchTerms selection Nothing)) = Right selection
 -- Rename the files of a TV season.
 mvSeason ::
   (MonadIO m, MonadError Error m, MonadWriter [RenameResult] m) =>
-  Env ->
-  APIWrapper m ->
-  MvOptions ->
-  m ()
+  Env -> APIWrapper m -> MvOptions -> m ()
 mvSeason env withApi mvOptions = do
   let (MvOptions maybeApiKey maybeLanguage force _noLog _partial unicodeFilenames _movie userSearchTerms inFiles) = mvOptions
 

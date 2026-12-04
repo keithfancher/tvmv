@@ -42,10 +42,7 @@ resultText (Failure _ err) = "ERROR :(\n  " <> prettyText err
 -- Helper shared by `rename` and `undo` operations.
 runRenameOps ::
   (MonadIO m, MonadError Error m, MonadWriter [RenameResult] m) =>
-  [RenameOp] ->
-  ColorText ->
-  Bool ->
-  m ()
+  [RenameOp] -> ColorText -> Bool -> m ()
 runRenameOps ops message forceRename = do
   printColorLn message
   relativeOps <- mapM makeOpRelative ops -- we'll *print* relative paths, for readability
