@@ -41,12 +41,12 @@ mvMovie ::
   (MonadIO m, MonadError Error m, MonadWriter [RenameResult] m) =>
   Env -> APIWrapper m -> MvOptions -> m ()
 mvMovie env withApi mvOptions = do
-  let (MvOptions maybeApiKey maybeLanguage force _noLog _partial unicodeFilenames _movie _includeYear userSearchTerms inFiles) = mvOptions
+  let MvOptions {apiKey, language, force, unicodeFilenames, userSearchTerms, seasonFiles = inFiles} = mvOptions
 
   -- No autodetection for movies (yet?), so the user has to tell us which one:
   movieSelection <- liftEither $ getMovieSelection userSearchTerms
 
-  apiConfig <- API.resolveAPIConfig maybeApiKey maybeLanguage env
+  apiConfig <- API.resolveAPIConfig apiKey language env
 
   filteredFiles <- liftIO $ listFiles inFiles >>= filterFiles
   when (null filteredFiles) $ throwError $ RenameError "No files to rename"
@@ -76,14 +76,14 @@ mvSeason ::
   (MonadIO m, MonadError Error m, MonadWriter [RenameResult] m) =>
   Env -> APIWrapper m -> MvOptions -> m ()
 mvSeason env withApi mvOptions = do
-  let (MvOptions maybeApiKey maybeLanguage force _noLog _partial unicodeFilenames _movie includeYear userSearchTerms inFiles) = mvOptions
+  let MvOptions {apiKey, language, force, unicodeFilenames, includeYear, userSearchTerms, seasonFiles} = mvOptions
 
   -- Before doing anything, ensure we have an API key (and a valid language, if
   -- one is set) available:
-  apiConfig <- API.resolveAPIConfig maybeApiKey maybeLanguage env
+  apiConfig <- API.resolveAPIConfig apiKey language env
 
   -- Get the list of input files, parse out relevant season/episode data:
-  filteredFiles <- liftIO $ listFiles inFiles >>= filterFiles
+  filteredFiles <- liftIO $ listFiles seasonFiles >>= filterFiles
   let parseResults = parseFilePaths filteredFiles
 
   -- We need "search type" to know whether we actually care about parse
