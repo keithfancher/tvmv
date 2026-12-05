@@ -329,16 +329,15 @@ Nice!
 by its unique ID with `-i`:
 
 ```
-# Rename all files in the current directory, using the first TMDB match for
-# "alien covenant":
-$ tvmv mv -m -n "alien covenant"
+# Rename all files in the current directory, using the first TMDB match for "alien":
+$ tvmv mv -m -n alien
 
 # The same thing, but using the movie's unique ID. This ID can be fetched with
 # `tvmv search -m`, or directly from a search on the TMDB site.
-$ tvmv mv -m -i 126889
+$ tvmv mv -m -i 348
 
 # Only rename these particular files:
-$ tvmv mv -m -i 126889 ~/movies/ac.mkv ~/movies/ac.en.srt
+$ tvmv mv -m -i 348 ~/movies/a.mkv ~/movies/a.en.srt
 ```
 
 Files are renamed to the movie's title and release year, which is the format
@@ -346,19 +345,19 @@ that Plex, Jellyfin, and Kodi expect:
 
 ```
 $ ls -1
-ac.en.srt
-ac.mkv
+a.en.srt
+a.mkv
 
-$ tvmv mv -m -i 126889
+$ tvmv mv -m -i 348
 User API key override not detected, using tvmv's default API key
 Fetching movie data from API
 Preparing to execute the following 2 rename operations...
 
-ac.en.srt ->
-Alien - Covenant (2017).en.srt
+a.en.srt ->
+Alien (1979).en.srt
 
-ac.mkv ->
-Alien - Covenant (2017).mkv
+a.mkv ->
+Alien (1979).mkv
 
 Continue? (y/N)
 ```
