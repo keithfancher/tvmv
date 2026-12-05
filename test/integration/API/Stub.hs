@@ -43,10 +43,10 @@ getSeasonStub _ _ _ = return Season {seasonNumber = 12, episodes = poirotSeasonE
 
 poirotSeasonEps :: [Episode]
 poirotSeasonEps =
-  [ Episode 1 "Three Act Tragedy" 12 poirotName,
-    Episode 2 "Hallowe'en Party" 12 poirotName,
-    Episode 3 "Murder on the Orient Express" 12 poirotName,
-    Episode 4 "The Clocks" 12 poirotName
+  [ Episode 1 "Three Act Tragedy" 12 poirotName poirotYear,
+    Episode 2 "Hallowe'en Party" 12 poirotName poirotYear,
+    Episode 3 "Murder on the Orient Express" 12 poirotName poirotYear,
+    Episode 4 "The Clocks" 12 poirotName poirotYear
   ]
 
 queryShowsStub :: (Monad m) => APIConfig -> T.Text -> m [TvShow]
@@ -55,12 +55,15 @@ queryShowsStub _ _ = return [poirotShowData]
 poirotName :: T.Text
 poirotName = "Agatha Christie's Poirot"
 
+poirotYear :: Maybe Integer
+poirotYear = Just 1989
+
 poirotShowData :: TvShow
 poirotShowData =
   TvShow
     { showId = 790,
       showName = poirotName,
-      showYear = Just 1989,
+      showYear = poirotYear,
       seasons = [],
       description = "!!!",
       numberOfSeasons = 0,

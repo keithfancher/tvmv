@@ -79,8 +79,10 @@ getShowTMDB itemId = do
 getSeasonTMDB :: TvShow -> Int -> TMDB.TheMovieDB Season
 getSeasonTMDB showData seasonNum = do
   seasonData <- TMDB.fetchTVSeason (showId showData) seasonNum
-  let name = showName showData -- All we really need from the show here
-  return $ mapTvSeason name seasonData
+  -- We need to pass name and year along to the season/show mapping code below:
+  let name = showName showData
+  let year = showYear showData
+  return $ mapTvSeason name year seasonData
 
 queryShowsTMDB :: T.Text -> TMDB.TheMovieDB [TvShow]
 queryShowsTMDB nameQuery = do
@@ -120,8 +122,8 @@ mapTvShow :: TMDB.TV -> TvShow
 mapTvShow s =
   TvShow
     { showId = TMDB.tvID s,
-      showName = TMDB.tvName s,
-      showYear = getYear <$> TMDB.tvFirstAirDate s,
+      showName = tmdbName,
+      showYear = tmdbYear,
       seasons = map mapSeason (TMDB.tvSeasons s),
       description = TMDB.tvOverview s,
       numberOfSeasons = TMDB.tvNumberOfSeasons s,
@@ -129,7 +131,9 @@ mapTvShow s =
       showUrl = Just $ buildUrl (TMDB.tvID s)
     }
   where
-    mapSeason = mapTvSeason (TMDB.tvName s) -- map with the given name
+    tmdbName = TMDB.tvName s
+    tmdbYear = getYear <$> TMDB.tvFirstAirDate s
+    mapSeason = mapTvSeason tmdbName tmdbYear -- map with the given show data
     buildUrl showId = "https://www.themoviedb.org/tv/" <> toText showId
 
 -- Same idea for movies. All we need from the release date is the year.
@@ -151,20 +155,23 @@ getYear day = year
 toText :: (Show a) => a -> T.Text
 toText = T.pack . show
 
-mapTvSeason :: T.Text -> TMDB.Season -> Season
-mapTvSeason n s =
+mapTvSeason :: T.Text -> Maybe Integer -> TMDB.Season -> Season
+mapTvSeason name year s =
   Season
     { seasonNumber = TMDB.seasonNumber s,
       episodes = map mapEps (TMDB.seasonEpisodes s)
     }
   where
-    mapEps = mapTvEpisode n -- map with the given name
+    mapEps = mapTvEpisode name year -- map with the given show data
 
-mapTvEpisode :: T.Text -> TMDB.Episode -> Episode
-mapTvEpisode n e =
+-- We need to pass along show name and year, which are only included in the
+-- top-level "TV Show" TMDB object. This makes everything way easier later.
+mapTvEpisode :: T.Text -> Maybe Integer -> TMDB.Episode -> Episode
+mapTvEpisode name year e =
   Episode
     { episodeNumber = TMDB.episodeNumber e,
       episodeName = TMDB.episodeName e,
       episodeSeasonNumber = TMDB.episodeSeasonNumber e,
-      episodeShowName = n
+      episodeShowName = name,
+      episodeShowYear = year
     }

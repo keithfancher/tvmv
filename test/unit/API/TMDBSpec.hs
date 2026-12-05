@@ -116,5 +116,6 @@ resultEpisode =
     { episodeNumber = 12,
       episodeName = "Best ep",
       episodeSeasonNumber = 1,
-      episodeShowName = "Buffy"
+      episodeShowName = "Buffy",
+      episodeShowYear = Just 1997
     }
