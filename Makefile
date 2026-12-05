@@ -26,9 +26,9 @@ smoke-test: build
 	stack exec tvmv -- undo
 	@echo
 	@echo "--- You should see 4/4 successes above."
-	@echo "--- Now let's try it with some poorly-named files, using auto-detection..."
+	@echo "--- Now let's try it with some poorly-named files, using auto-detection, and include the year..."
 	@echo
-	stack exec tvmv -- mv test/data/poorly-named
+	stack exec tvmv -- mv -y test/data/poorly-named
 	@echo
 	@echo "--- You should see 6/6 successes above."
 	@echo "--- Now another undo..."
