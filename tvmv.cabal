@@ -34,6 +34,7 @@ library
       Domain.Movie
       Domain.Rename
       Domain.Show
+      Domain.Template
       Exec.Commands
       Exec.Commands.Mv
       Exec.Commands.Search
@@ -132,6 +133,7 @@ test-suite unit
   other-modules:
       API.TMDBSpec
       Domain.RenameSpec
+      Domain.TemplateSpec
       Exec.EnvSpec
       File.DirSpec
       File.NamesSpec

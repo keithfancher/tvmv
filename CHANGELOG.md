@@ -15,11 +15,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   also be set with the `TVMV_LANGUAGE` environment variable or the
   `$XDG_CONFIG_HOME/tvmv/language` file.
 - Movies! Use the new `--movie` flag (aka `-m`) with `mv` to rename a movie's
-  files to its title and release year, e.g. `tvmv mv -m -n "alien covenant"`
-  or `tvmv mv -m -i 126889`. The same flag makes `search` look for movies
-  rather than TV shows.
-- Include TV-show year in `search` output (and in our data model). This makes
-  it much easier to distinguish between similarly-named shows.
+  files to its title and release year, e.g. `tvmv mv -m -n alien` or `tvmv
+  mv -m -i 348`. The same flag makes `search` look for movies rather than TV
+  shows.
+- Option to include TV-show year in output filenames (e.g. `Buffy the Vampire
+  Slayer (1997) - s04e10 - Hush.mkv`). Use the `-y` (or `--year`) flag with
+  `tvmv mv` to enable this behavior.
+- Include TV-show year in `search` output. This makes it much easier to
+  distinguish between similarly-named shows.
 
 
 ## 0.6.0 - 2024-09-05

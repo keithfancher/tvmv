@@ -43,14 +43,16 @@ data Season = Season
   }
   deriving (Eq, Show)
 
--- Note that adding season number and show name to this structure is
+-- Note that adding season number, show name, and year to this structure is
 -- technically redundant, but it also means an `Episode` is self-contained, has
 -- all the data we need to operate.
 data Episode = Episode
   { episodeNumber :: Int,
     episodeName :: T.Text,
     episodeSeasonNumber :: Int,
-    episodeShowName :: T.Text
+    episodeShowName :: T.Text,
+    -- Note: this is the SHOW year, not the year the episode or season aired:
+    episodeShowYear :: Maybe Integer
   }
   deriving (Eq, Show)
 

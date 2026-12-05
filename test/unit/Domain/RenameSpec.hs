@@ -122,13 +122,17 @@ alien =
 buffy :: T.Text
 buffy = "Buffy the Vampire Slayer"
 
+buffyYear :: Maybe Integer
+buffyYear = Just 1997
+
 welcomeEp :: Episode
 welcomeEp =
   Episode
     { episodeNumber = 1,
       episodeName = "Welcome to the Hellmouth",
       episodeSeasonNumber = 1,
-      episodeShowName = buffy
+      episodeShowName = buffy,
+      episodeShowYear = buffyYear
     }
 
 hushEp :: Episode
@@ -137,7 +141,8 @@ hushEp =
     { episodeNumber = 10,
       episodeName = "Hush",
       episodeSeasonNumber = 4,
-      episodeShowName = buffy
+      episodeShowName = buffy,
+      episodeShowYear = buffyYear
     }
 
 invalidNameEp :: Episode
@@ -147,5 +152,6 @@ invalidNameEp =
       -- Note the various invalid (filename) characters D:
       episodeName = "The A/B/Cs of dusting vamps\nand the 1\\2\\3s of dating them",
       episodeSeasonNumber = 42,
-      episodeShowName = buffy
+      episodeShowName = buffy,
+      episodeShowYear = buffyYear
     }

@@ -11,8 +11,9 @@ import Data.Text qualified as T
 import Domain.API (APIWrapper)
 import Domain.Error (Error (..))
 import Domain.Movie (Movie (..))
-import Domain.Rename (MatchedEpisodes, episodes, matchEpisodes, matchEpisodesAllowPartial, renameFiles, renameMovieFiles)
+import Domain.Rename (MatchedEpisodes, episodes, matchEpisodes, matchEpisodesAllowPartial, renameFilesWithTemplate, renameMovieFiles)
 import Domain.Show (Episode (..), Season (..))
+import Domain.Template (defaultTemplate, templateWithYear)
 import Exec.Env (Env)
 import Exec.Filter (filterFiles)
 import Exec.Rename (RenameResult, runRenameOps)
@@ -40,12 +41,12 @@ mvMovie ::
   (MonadIO m, MonadError Error m, MonadWriter [RenameResult] m) =>
   Env -> APIWrapper m -> MvOptions -> m ()
 mvMovie env withApi mvOptions = do
-  let (MvOptions maybeApiKey maybeLanguage force _noLog _partial unicodeFilenames _movie userSearchTerms inFiles) = mvOptions
+  let MvOptions {apiKey, language, force, unicodeFilenames, userSearchTerms, seasonFiles = inFiles} = mvOptions
 
   -- No autodetection for movies (yet?), so the user has to tell us which one:
   movieSelection <- liftEither $ getMovieSelection userSearchTerms
 
-  apiConfig <- API.resolveAPIConfig maybeApiKey maybeLanguage env
+  apiConfig <- API.resolveAPIConfig apiKey language env
 
   filteredFiles <- liftIO $ listFiles inFiles >>= filterFiles
   when (null filteredFiles) $ throwError $ RenameError "No files to rename"
@@ -75,14 +76,14 @@ mvSeason ::
   (MonadIO m, MonadError Error m, MonadWriter [RenameResult] m) =>
   Env -> APIWrapper m -> MvOptions -> m ()
 mvSeason env withApi mvOptions = do
-  let (MvOptions maybeApiKey maybeLanguage force _noLog _partial unicodeFilenames _movie userSearchTerms inFiles) = mvOptions
+  let MvOptions {apiKey, language, force, unicodeFilenames, includeYear, userSearchTerms, seasonFiles} = mvOptions
 
   -- Before doing anything, ensure we have an API key (and a valid language, if
   -- one is set) available:
-  apiConfig <- API.resolveAPIConfig maybeApiKey maybeLanguage env
+  apiConfig <- API.resolveAPIConfig apiKey language env
 
   -- Get the list of input files, parse out relevant season/episode data:
-  filteredFiles <- liftIO $ listFiles inFiles >>= filterFiles
+  filteredFiles <- liftIO $ listFiles seasonFiles >>= filterFiles
   let parseResults = parseFilePaths filteredFiles
 
   -- We need "search type" to know whether we actually care about parse
@@ -109,8 +110,11 @@ mvSeason env withApi mvOptions = do
     Just _ -> liftEither $ match niceEpData filteredFiles -- lexicographic sort, "dumb" matching
     Nothing -> autoMatchFiles (successes parseResults) niceEpData -- parsed filenames, "smart" matching
 
+  -- Include year in output file name?
+  let renameTemplate = if includeYear then templateWithYear else defaultTemplate
+
   -- Finally, actually rename the input files based on the API data:
-  let renameOps = renameFiles matchedFiles
+  let renameOps = renameFilesWithTemplate renameTemplate matchedFiles
   runRenameOps renameOps (renameMsg renameOps) force
   where
     match = if allowPartial mvOptions then matchEpisodesAllowPartial else matchEpisodes

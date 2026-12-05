@@ -8,6 +8,7 @@ module Domain.Rename
     matchEpisodesAllowPartial,
     renameFile,
     renameFiles,
+    renameFilesWithTemplate,
     renameMovieFiles,
     undoRenameOp,
   )
@@ -18,6 +19,7 @@ import Data.Text qualified as T
 import Domain.Error (Error (..))
 import Domain.Movie (Movie (..))
 import Domain.Show (Episode (..))
+import Domain.Template (defaultTemplate, populateTemplate)
 import File.Path (replaceBaseName')
 import Print.Color (Colorized (..), cyan, mono, uncolor)
 import Print.Pretty (Pretty (..))
@@ -49,16 +51,6 @@ data MatchedEpisodes = UnsafeMatchedEpisodes
     files :: [FilePath]
   }
   deriving (Eq, Show)
-
--- A `printf` template for our episode filenames.
---
--- "[show name] - s[season#]e[ep#] - [ep name]"
--- e.g. "Buffy the Vampire Slayer - s04e10 - Hush"
---
--- Note that this zero-pads both the episode number and the season, for
--- example: "Buffy the Vampire Slayer - s04e08 - Pangs"
-episodeNameTemplate :: FilePath
-episodeNameTemplate = "%s - s%02de%02d - %s"
 
 -- Strike that, reverse it!
 undoRenameOp :: RenameOp -> RenameOp
@@ -109,15 +101,25 @@ matchEpisodesAllowPartial eps inFiles
 -- NOTE: The ORDER MATTERS here. The files must be in the same order as the
 -- episode data, as that's how they're paired.
 renameFiles :: MatchedEpisodes -> [RenameOp]
-renameFiles matchedEps = map toRenameOp epsAndFiles
+renameFiles matchedEps = renameFilesWithTemplate defaultTemplate matchedEps
+
+-- Rename files with the given template. Now the default `renameFiles` function
+-- above just calls this with the default template.
+renameFilesWithTemplate :: T.Text -> MatchedEpisodes -> [RenameOp]
+renameFilesWithTemplate template matchedEps = map toRenameOp epsAndFiles
   where
     epsAndFiles = zip (episodes matchedEps) (files matchedEps)
-    toRenameOp = uncurry renameFile -- uncurry? magic!
+    toRenameOp = uncurry (renameFileWithTemplate template) -- uncurry? magic!
 
 -- Given a full file path and the episode metadata for that file, generate a
 -- new filename.
 renameFile :: Episode -> FilePath -> RenameOp
-renameFile ep = renameTo (generateBaseFileName ep)
+renameFile ep = renameFileWithTemplate defaultTemplate ep
+
+-- Rename a file with the given template. Now the default `renameFiles`
+-- function above just calls this with the default template.
+renameFileWithTemplate :: T.Text -> Episode -> FilePath -> RenameOp
+renameFileWithTemplate template ep = renameTo (generateBaseFileName ep template)
 
 -- Given the movie metadata and ALL the files that belong to that movie (the
 -- video, any subtitles, etc.), generate RenameOps for those files. Unlike
@@ -152,15 +154,9 @@ renameTo newBaseName inFile = RenameOp {oldPath = inFile, newPath = newFullPath}
 -- Generate the filename -- note, NOT the full path, nor the extension. Note
 -- the removal of delimiters to ensure no part of it is mistaken for a
 -- directory.
-generateBaseFileName :: Episode -> FilePath
-generateBaseFileName ep =
-  removeDelimiters $
-    printf
-      episodeNameTemplate
-      (T.unpack $ episodeShowName ep)
-      (episodeSeasonNumber ep)
-      (episodeNumber ep)
-      (T.unpack $ episodeName ep)
+generateBaseFileName :: Episode -> T.Text -> FilePath
+generateBaseFileName ep template =
+  removeDelimiters $ T.unpack $ populateTemplate ep template
 
 -- Same idea, for movies:
 --
