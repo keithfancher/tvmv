@@ -37,6 +37,7 @@ That's all there is to it!
   + [Multi-language subtitle files](#multi-language-subtitle-files)
   + [Other options](#other-options)
      * [-f, --force](#-f---force)
+     * [-y, --year](#-y---year)
      * [-u, --unicode-filenames](#-u---unicode-filenames)
      * [-l, --language](#-l---language)
   + [API key location](#api-key-location)
@@ -97,6 +98,7 @@ media-server-friendly.
   data from [TMDB](https://www.themoviedb.org/).
 - [x] Produce useful, human-readable filenames which are also compatible with
   Plex, Jellyfin, Kodi, and most other media servers.
+- [x] Pull data in any language (supported by the API).
 - [x] Search for shows right from the command-line.
 - [x] Rename movies too, with the `-m` flag.
 - [x] Write portable filenames: Windows-friendly, Mac-friendly, and (of
@@ -324,7 +326,7 @@ Nice!
 
 ##### Movies
 
-`tvmv` is mostly about TV, but it can rename movies too. Add the `-m` (aka
+`tvmv` is mostly about TV, but it can rename movies too! Add the `-m` (aka
 `--movie`) flag and tell it which movie you mean, either by name with `-n` or
 by its unique ID with `-i`:
 
@@ -524,6 +526,26 @@ By default, `tvmv` will ask for user confirmation before making any file
 changes. (This goes for both the `mv` and `undo` commands.) If you want to
 skip this confirmation step, simply use the `-f` (or `--force`) command-line
 option. (For example, `tvmv undo -f`.)
+
+#### -y, --year
+
+Includes the TV show year in output filenames. For example:
+
+```
+# No year by default:
+$ tvmv mv
+
+buffy4x10.mkv ->
+Buffy the Vampire Slayer - s04e10 - Hush.mkv
+
+# With -y flag, includes show year:
+$ tvmv mv -y
+
+buffy4x10.mkv ->
+Buffy the Vampire Slayer (1997) - s04e10 - Hush.mkv
+```
+
+Note that year is always included in [movie](#movies) output filenames.
 
 #### -u, --unicode-filenames
 
