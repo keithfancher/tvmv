@@ -1,6 +1,8 @@
 module Domain.Template
   ( defaultTemplate,
+    populateDefaultTemplate,
     populateTemplate,
+    populateTemplateWithYear,
     templateWithYear,
   )
 where
@@ -32,6 +34,20 @@ defaultTemplate = "%n - s%se%e - %t"
 -- e.g. "Buffy the Vampire Slayer (1997) - s04e10 - Hush"
 templateWithYear :: T.Text
 templateWithYear = "%n (%y) - s%se%e - %t"
+
+-- Small helper function.
+populateDefaultTemplate :: Episode -> T.Text
+populateDefaultTemplate ep = populateTemplate ep defaultTemplate
+
+-- More useful helper -- if year exists, use the "with year" template. If the
+-- show doesn't have a year, fall back to the default template. Avoids ugly
+-- stuff like empty parens and extra spaces.
+populateTemplateWithYear :: Episode -> T.Text
+populateTemplateWithYear ep = case year of
+  Just _ -> populateTemplate ep templateWithYear
+  Nothing -> populateTemplate ep defaultTemplate
+  where
+    year = episodeShowYear ep
 
 -- Populate a given template with episode data.
 populateTemplate :: Episode -> T.Text -> T.Text
