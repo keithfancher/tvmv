@@ -94,6 +94,7 @@ mvOptions =
       allowPartial = False, -- don't allow partial matches
       unicodeFilenames = False, -- doesn't really matter for these tests
       movie = False,
+      includeYear = False,
       userSearchTerms = Just (UserSearchTerms (Id 790) (Just 12)),
       seasonFiles = [testTempDir]
     }

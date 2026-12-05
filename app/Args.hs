@@ -57,6 +57,7 @@ mvOptionsParser =
     <*> allowPartialParser
     <*> unicodeFilenamesParser
     <*> movieFlagParser
+    <*> includeYearFlagParser
     <*> userSearchTermsParser
     <*> filePathsParser
 
@@ -164,6 +165,14 @@ movieFlagParser =
     ( long "movie"
         <> short 'm'
         <> help "Work with movies rather than TV shows. For `mv`, the input files are renamed to the movie's title and year, and you must pick the movie with `-n` or `-i`."
+    )
+
+includeYearFlagParser :: Parser Bool
+includeYearFlagParser =
+  switch
+    ( long "year"
+        <> short 'y'
+        <> help "Include a show's year in output filenames. (e.g. \"Buffy (1997)\" instead of just \"Buffy\".) Year is always included with movie filenames."
     )
 
 maybeApiKeyReader :: ReadM (Maybe APIKey)

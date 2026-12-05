@@ -11,8 +11,9 @@ import Data.Text qualified as T
 import Domain.API (APIWrapper)
 import Domain.Error (Error (..))
 import Domain.Movie (Movie (..))
-import Domain.Rename (MatchedEpisodes, episodes, matchEpisodes, matchEpisodesAllowPartial, renameFiles, renameMovieFiles)
+import Domain.Rename (MatchedEpisodes, episodes, matchEpisodes, matchEpisodesAllowPartial, renameFilesWithTemplate, renameMovieFiles)
 import Domain.Show (Episode (..), Season (..))
+import Domain.Template (defaultTemplate, templateWithYear)
 import Exec.Env (Env)
 import Exec.Filter (filterFiles)
 import Exec.Rename (RenameResult, runRenameOps)
@@ -40,7 +41,7 @@ mvMovie ::
   (MonadIO m, MonadError Error m, MonadWriter [RenameResult] m) =>
   Env -> APIWrapper m -> MvOptions -> m ()
 mvMovie env withApi mvOptions = do
-  let (MvOptions maybeApiKey maybeLanguage force _noLog _partial unicodeFilenames _movie userSearchTerms inFiles) = mvOptions
+  let (MvOptions maybeApiKey maybeLanguage force _noLog _partial unicodeFilenames _movie _includeYear userSearchTerms inFiles) = mvOptions
 
   -- No autodetection for movies (yet?), so the user has to tell us which one:
   movieSelection <- liftEither $ getMovieSelection userSearchTerms
@@ -75,7 +76,7 @@ mvSeason ::
   (MonadIO m, MonadError Error m, MonadWriter [RenameResult] m) =>
   Env -> APIWrapper m -> MvOptions -> m ()
 mvSeason env withApi mvOptions = do
-  let (MvOptions maybeApiKey maybeLanguage force _noLog _partial unicodeFilenames _movie userSearchTerms inFiles) = mvOptions
+  let (MvOptions maybeApiKey maybeLanguage force _noLog _partial unicodeFilenames _movie includeYear userSearchTerms inFiles) = mvOptions
 
   -- Before doing anything, ensure we have an API key (and a valid language, if
   -- one is set) available:
@@ -109,8 +110,11 @@ mvSeason env withApi mvOptions = do
     Just _ -> liftEither $ match niceEpData filteredFiles -- lexicographic sort, "dumb" matching
     Nothing -> autoMatchFiles (successes parseResults) niceEpData -- parsed filenames, "smart" matching
 
+  -- Include year in output file name?
+  let renameTemplate = if includeYear then templateWithYear else defaultTemplate
+
   -- Finally, actually rename the input files based on the API data:
-  let renameOps = renameFiles matchedFiles
+  let renameOps = renameFilesWithTemplate renameTemplate matchedFiles
   runRenameOps renameOps (renameMsg renameOps) force
   where
     match = if allowPartial mvOptions then matchEpisodesAllowPartial else matchEpisodes

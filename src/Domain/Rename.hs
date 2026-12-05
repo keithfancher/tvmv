@@ -8,6 +8,7 @@ module Domain.Rename
     matchEpisodesAllowPartial,
     renameFile,
     renameFiles,
+    renameFilesWithTemplate,
     renameMovieFiles,
     undoRenameOp,
   )

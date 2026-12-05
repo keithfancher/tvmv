@@ -31,6 +31,7 @@ data MvOptions = MvOptions
     allowPartial :: Bool, -- allow partial matches of episodes/files
     unicodeFilenames :: Bool, -- allow full unicode in resulting filenames
     movie :: Bool, -- the files are a movie, not a TV season
+    includeYear :: Bool, -- include TV show year in output file names? (Always included with movies)
 
     -- If the user specifies NO search terms, we'll attempt to autodetect everything.
     -- If the user specifies ONLY show name/ID, we'll attempt to autodetect the season.
