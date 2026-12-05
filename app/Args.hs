@@ -22,13 +22,13 @@ commandParser =
         "mv"
         ( info
             (mvCommandParser <**> helper)
-            (progDesc "Rename the files for a TV season (or a movie, with -m) using API data")
+            (progDesc "Rename the files for a TV season (or a movie!) using API data")
         )
         <> command
           "search"
           ( info
               (searchCommandParser <**> helper)
-              (progDesc "Query the configured API for TV show (or movie, with -m) data")
+              (progDesc "Query the configured API for TV show (or movie!) data")
           )
         <> command
           "undo"
