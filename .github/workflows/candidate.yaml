@@ -2,6 +2,12 @@ name: Candidate build
 
 on:
   workflow_dispatch:
+    inputs:
+      release_name:
+        description: Name/version number of the release
+        type: string
+        required: true
+        default: tvmv-x.x.x
 
 permissions:
   contents: read
@@ -47,13 +53,20 @@ jobs:
       - name: Build executable(s)
         run: stack install --no-terminal --local-bin-path dist
 
+      # Keep the release_name directory inside the uploaded artifact.
+      # upload-artifact omits the top-level directory named in `path`.
+      - name: Prepare artifact directory
+        shell: bash
+        env:
+          RELEASE_NAME: ${{ inputs.release_name }}
+        run: |
+          mkdir -p "artifact-root/$RELEASE_NAME"
+          cp dist/* "artifact-root/$RELEASE_NAME/"
+          cp README.md CHANGELOG.md LICENSE "artifact-root/$RELEASE_NAME/"
+
       - name: Upload candidate artifact
         uses: actions/upload-artifact@v7
         with:
-          name: tvmv-${{ matrix.target }}
-          path: |
-            dist/
-            README.md
-            CHANGELOG.md
-            LICENSE
+          name: ${{ inputs.release_name }}-${{ matrix.target }}
+          path: artifact-root/
           if-no-files-found: error
