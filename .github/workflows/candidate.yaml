@@ -51,5 +51,9 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: tvmv-${{ matrix.target }}
-          path: dist/
+          path: |
+            dist/
+            README.md
+            CHANGELOG.md
+            LICENSE
           if-no-files-found: error
