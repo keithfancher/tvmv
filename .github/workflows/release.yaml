@@ -1,0 +1,185 @@
+name: Release
+
+# Pushing a version tag (e.g. `0.8.0`) tests and builds that tag on all four
+# platforms and turns the binaries into a *draft* GitHub release, with the
+# notes taken from CHANGELOG.md. Publishing the draft is done by hand.
+
+on:
+  push:
+    tags: ['[0-9]+.[0-9]+.[0-9]+']
+
+permissions:
+  contents: read
+
+jobs:
+  # Cheap checks first, so a forgotten version bump doesn't cost a full build.
+  check:
+    name: check the tag
+    runs-on: ubuntu-24.04
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Check the tag matches the version and the changelog
+        run: |
+          status=0
+
+          actual=$(sed -n 's/^currentVersion = "\(.*\)"$/\1/p' app/Version.hs)
+          if [ "$actual" != "$TAG" ]; then
+            echo "::error file=app/Version.hs::the tag is $TAG but currentVersion is '$actual': fix the version and tag again"
+            status=1
+          fi
+
+          for file in package.yaml tvmv.cabal; do
+            actual=$(sed -n 's/^version:[[:space:]]*//p' "$file")
+            if [ "$actual" != "$TAG" ]; then
+              echo "::error file=$file::the tag is $TAG but version is '$actual': fix the version and tag again"
+              status=1
+            fi
+          done
+
+          if ! grep -qF "## $TAG - " CHANGELOG.md; then
+            echo "::error file=CHANGELOG.md::no section '## $TAG - <date>': add one and tag again"
+            status=1
+          fi
+
+          exit "$status"
+
+  # Same tests and build as the candidate build. Each runner then packages its
+  # own binary, so the uploaded artifact is the finished release archive.
+  build:
+    name: test and build (${{ matrix.target }})
+    needs: check
+    runs-on: ${{ matrix.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: windows-2025
+            target: windows
+            archive: windows.zip
+          - runner: macos-26
+            target: macos-arm64
+            archive: macos-arm64.tar.gz
+          - runner: macos-26-intel
+            target: macos-intel
+            archive: macos-intel.tar.gz
+          - runner: ubuntu-24.04
+            target: linux
+            archive: linux64.tar.gz
+    env:
+      TAG: ${{ github.ref_name }}
+      RELEASE_NAME: tvmv-${{ github.ref_name }}
+      ARCHIVE: tvmv-${{ github.ref_name }}-${{ matrix.archive }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Set up Stack
+        id: setup
+        uses: haskell-actions/setup@v2.12.1
+        with:
+          enable-stack: true
+          stack-version: latest
+
+      - name: Cache Stack root
+        uses: actions/cache@v6
+        with:
+          path: ${{ steps.setup.outputs.stack-root }}
+          key: ${{ runner.os }}-${{ matrix.target }}-stack-${{ hashFiles('stack.yaml', 'stack.yaml.lock', '**/*.cabal', 'package.yaml') }}
+          restore-keys: |
+            ${{ runner.os }}-${{ matrix.target }}-stack-
+
+      - name: Run tests
+        run: stack test --no-terminal
+
+      - name: Build executable(s)
+        run: stack install --no-terminal --local-bin-path dist
+
+      - name: Check the binary is the tagged version
+        shell: bash
+        run: |
+          case "$(dist/tvmv --help)" in
+            *"(v$TAG)"*) ;;
+            *)
+              echo "::error::the tag is $TAG but the binary's help text doesn't say 'v$TAG'"
+              exit 1
+              ;;
+          esac
+
+      - name: Package the release archive
+        shell: bash
+        run: |
+          mkdir "$RELEASE_NAME"
+          cp dist/* README.md CHANGELOG.md LICENSE "$RELEASE_NAME/"
+          case "$RUNNER_OS" in
+            Windows)
+              7z a -tzip "$ARCHIVE" "$RELEASE_NAME"
+              ;;
+            macOS)
+              # bsdtar: its own ownership flags, and no AppleDouble `._*` entries.
+              COPYFILE_DISABLE=1 tar --uid 0 --gid 0 --uname root --gname root \
+                -czf "$ARCHIVE" "$RELEASE_NAME"
+              ;;
+            *)
+              tar --owner=0 --group=0 -czf "$ARCHIVE" "$RELEASE_NAME"
+              ;;
+          esac
+
+      # Uploaded as is: the artifact is the archive, named after the file.
+      - name: Upload the release archive
+        uses: actions/upload-artifact@v7
+        with:
+          path: ${{ env.ARCHIVE }}
+          archive: false
+          if-no-files-found: error
+
+  release:
+    name: draft the GitHub release
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # Each artifact is one archive; all of them land in dist/.
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      - name: List the release archives
+        run: ls -l dist
+
+      # Release notes are rendered with hard line breaks, so the wrapped lines
+      # of each paragraph and list item are joined back into one.
+      - name: Take the release notes from CHANGELOG.md
+        run: |
+          awk -v heading="## $TAG - " '
+            function flush() { if (buf != "") { print buf; buf = "" } }
+            index($0, heading) == 1 { found = 1 }
+            !found { next }
+            /^## / && index($0, heading) != 1 { exit }
+            /^```/ { flush(); fence = !fence; print; next }
+            fence { print; next }
+            /^[[:space:]]*$/ { flush(); blank = 1; next }
+            blank { print ""; blank = 0 }
+            /^#/ { print; next }
+            /^[[:space:]]*([-*+]|[0-9]+\.) / { flush(); buf = $0; next }
+            buf == "" { buf = $0; next }
+            { sub(/^[[:space:]]+/, ""); buf = buf " " $0 }
+            END { flush() }
+          ' CHANGELOG.md > notes.md
+          cat notes.md
+
+      # GitHub's generated notes (new contributors, full changelog link) are
+      # appended to ours.
+      - name: Create the draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$TAG" --draft --verify-tag --title "$TAG" \
+            --notes-file notes.md --generate-notes dist/*
