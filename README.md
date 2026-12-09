@@ -132,10 +132,6 @@ process is required.
 
 To uninstall, simply remove the binary.
 
-(Note: At the moment, `tvmv` MacOS binaries are built for Intel Macs. If
-you're using an Apple Silicon machine, you'll need to install Rosetta
-(`softwareupdate --install-rosetta`) or you'll get "bad CPU type" errors.)
-
 ### Building from source
 
 We use `stack` as our build tool. You can [install it
