@@ -149,7 +149,8 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           path: dist
-          merge-multiple: true
+          merge-multiple: true  # Put files directly in dist/, not one folder per artifact
+          skip-decompress: true # Keep the Windows .zip intact instead of extracting it
 
       - name: List the release archives
         run: ls -l dist
