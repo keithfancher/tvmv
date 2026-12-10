@@ -31,6 +31,7 @@ jobs:
         uses: haskell-actions/setup@v2.12.1
         with:
           enable-stack: true
+          stack-no-global: true # Prevents installing GHC and Cabal globally. (Which is slow and un-cached.)
           stack-version: latest
 
       - name: Cache Stack root
@@ -55,6 +56,7 @@ jobs:
         uses: haskell-actions/setup@v2.12.1
         with:
           enable-stack: true
+          stack-no-global: true # Prevents installing GHC and Cabal globally. (Which is slow and un-cached.)
           stack-version: latest
 
       - name: Cache Stack root
