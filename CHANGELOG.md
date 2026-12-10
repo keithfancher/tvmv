@@ -6,6 +6,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 
+## Unreleased
+
+### Fixed
+
+- Prevent Windows/PowerShell crashes related to Unicode. Users should still
+  properly [set their character encoding](https://github.com/keithfancher/tvmv#i-use-windows-and-im-getting-invalid-character-errors)
+  if they want to see the right glyphs, but at least the whole app won't crash
+  and burn anymore! (This issue, and its related fix, only affects the Windows
+  release of `tvmv`. Windows is so special!)
+
+
 ## 0.7.0 - 2026-12-05
 
 ### Added
